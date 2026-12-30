@@ -1,0 +1,180 @@
+.account {
+  overflow: auto;
+  display: block;
+  padding: 0 4vw 60px;
+  line-height: 1.5;
+}
+.account header {
+  padding: 22px 0;
+  gap: 20px;
+}
+.account .brand {
+  margin-right: auto;
+}
+.account a:not(.brand) {
+  color: #ccc;
+  font-size: 14px;
+}
+.account .access {
+  width: min(420px, 100%);
+  margin: 3vh auto;
+  text-align: center;
+}
+.account .identity {
+  margin: 20px auto;
+}
+.account h1 {
+  font-size: 30px;
+  margin: 20px 0;
+}
+.account :is(h2, h3) {
+  font-weight: 600;
+  margin: 22px 0 10px;
+}
+.account p {
+  color: #bbb;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+.account p[role="status"] {
+  background: #292929;
+  border: var(--line);
+  padding: 10px 20px;
+  border-radius: 24px;
+  width: fit-content;
+  margin: auto;
+}
+.account form {
+  padding: 22px;
+  text-align: left;
+  margin: 18px auto;
+  display: grid;
+  gap: 14px;
+}
+.account label {
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  padding: 0;
+  gap: 6px;
+  border: none;
+  margin: 0;
+  font-size: 13px;
+}
+.account :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  border-radius: 14px;
+  background: #171717;
+  padding: 12px 15px;
+  border: var(--line);
+  color: #fafafa;
+}
+.account textarea {
+  min-height: 90px;
+}
+.account label:has(input[type="checkbox"]) {
+  flex-direction: row;
+  align-items: center;
+  padding: 10px;
+  border-bottom: var(--line);
+  gap: 12px;
+}
+.account input[type="checkbox"] {
+  accent-color: white;
+  width: 16px;
+  height: 16px;
+}
+.account .solid {
+  background: white;
+  color: #111;
+  font-weight: 550;
+  padding: 12px;
+}
+.account fieldset:disabled + button {
+  display: none;
+}
+.account .workspace {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 740px);
+  margin: 36px auto;
+  justify-content: center;
+  gap: 6vw;
+}
+.account aside {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: 16px;
+  align-self: start;
+}
+.account small {
+  margin: 6px 0 12px;
+}
+.account aside button {
+  justify-content: start;
+  padding: 10px 16px;
+}
+.account [aria-current="true"] {
+  background: #ffffff12;
+  color: white;
+}
+.account .desk {
+  min-width: 0;
+}
+.account article {
+  max-width: none;
+  width: 100%;
+  margin: 12px 0;
+  border-radius: 16px;
+  padding: 14px 18px;
+  font-size: 14px;
+}
+.account article button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.account summary {
+  cursor: pointer;
+  color: #bbb;
+}
+.account button[role="switch"] {
+  justify-content: space-between;
+  border: var(--line);
+}
+.account button[aria-checked="true"] {
+  color: white;
+}
+@media (max-width: 760px) {
+  .account header {
+    gap: 8px;
+  }
+  .account header .brand {
+    font-size: 15px;
+  }
+  .account .workspace {
+    display: block;
+    margin: 12px auto;
+  }
+  .account aside {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .account aside small {
+    grid-column: span 2;
+  }
+  .account aside button {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .account .desk {
+    margin-top: 30px;
+  }
+  .account h1 {
+    font-size: 25px;
+  }
+  .account header button {
+    padding: 6px;
+  }
+}

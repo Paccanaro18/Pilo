@@ -680,3 +680,22 @@ form:focus-within {
     margin-top: 4px;
   }
 }
+.signin {
+  padding: 7px 12px;
+  border: var(--line);
+  border-radius: 20px;
+  font-size: 13px;
+}
+@media (max-width: 540px) {
+  .controls button.avatar {
+    display: none;
+  }
+  .signin {
+    padding: 5px;
+    font-size: 11px;
+  }
+  header .brand svg,
+  button.demo svg {
+    display: none;
+  }
+}
