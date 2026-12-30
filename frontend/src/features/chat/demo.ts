@@ -66,6 +66,10 @@ export function answer(query: string, env: number) {
     )
   )
     return "Esta demonstração permite **somente consultas simuladas**. Nenhum comando foi executado e nenhuma configuração foi alterada.";
+  if (q.includes("aprovação"))
+    return "Exemplo de espera por aprovação. Nenhuma ação está pendente ou será executada.";
+  if (q.includes("crítico"))
+    return "Exemplo de alerta crítico. Em uma investigação real, eu verificaria a disponibilidade e o impacto antes de propor qualquer intervenção.";
   if (/postgres|banco/.test(q))
     return (
       db +

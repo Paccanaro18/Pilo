@@ -45,6 +45,8 @@ import {
   answer,
   type Thread,
 } from "@/features/chat/demo";
+import { Preferences } from "@/features/pilo/preferences";
+import type { Mood } from "@/features/pilo/states";
 import { Pilo } from "@/features/chat/pilo";
 
 const sections: [string, LucideIcon, string][] = [
@@ -124,12 +126,12 @@ function Overview({
           <strong>{uptime} de disponibilidade</strong> nas últimas 24 horas.
         </p>
         <div className="event">
-          <MemoryStick className={thread.env === 2 ? "green" : "amber"} />
+          <MemoryStick className={thread.env === 2 ? "stable" : "elevated"} />
           <span>{gateway}</span>
           <Trend warn={thread.env !== 2} />
         </div>
         <div className="event">
-          <Database className="green" />
+          <Database className="stable" />
           <span>{db}</span>
           <Trend />
         </div>
@@ -157,7 +159,11 @@ function Overview({
 }
 function Trend({ warn }: { warn?: boolean }) {
   return (
-    <svg aria-hidden className={warn ? "amber" : "green"} viewBox="0 0 92 24">
+    <svg
+      aria-hidden
+      className={warn ? "elevated" : "stable"}
+      viewBox="0 0 92 24"
+    >
       <path
         fill="none"
         stroke="currentColor"
@@ -212,6 +218,13 @@ export default function Home() {
   const timer = useRef<number | undefined>(undefined);
   const thread = threads[0];
   const busy = stream !== null;
+  const [activity, signal] = useState<Mood>("idle");
+  useEffect(() => {
+    if (!busy && activity !== "idle") {
+      const timeout = setTimeout(() => signal("idle"), 2200);
+      return () => clearTimeout(timeout);
+    }
+  }, [busy, activity]);
   useEffect(() => {
     async function init() {
       await useChat.persist.rehydrate();
@@ -264,6 +277,7 @@ export default function Home() {
   function select(t: Thread) {
     clearInterval(timer.current);
     setStream(null);
+    signal("idle");
     follow.current = true;
     save([t, ...threads.filter((x) => x.id !== t.id && x.messages.length)]);
     write("");
@@ -271,9 +285,10 @@ export default function Home() {
     open("");
     collapse(false);
   }
-  function finish(text: string) {
+  function finish(text: string, result: Mood = "idle") {
     clearInterval(timer.current);
     setStream(null);
+    signal(result);
     const [current, ...rest] = useChat.getState().threads;
     save([
       { ...current, messages: [...current.messages, { user: false, text }] },
@@ -288,6 +303,11 @@ export default function Home() {
     write("");
     attach("");
     setStream("");
+    signal(
+      /investig|analis|logs|cluster|infra/i.test(text)
+        ? "investigating"
+        : "thinking",
+    );
     save([
       { ...thread, messages: [...thread.messages, { user: true, text }] },
       ...threads.slice(1),
@@ -295,13 +315,28 @@ export default function Home() {
     let n = 0;
     timer.current = window.setInterval(() => {
       n += 4;
-      if (n >= response.length) finish(response);
+      if (n >= response.length)
+        finish(
+          response,
+          response.includes("somente consultas") ||
+            response.startsWith("Posso consultar")
+            ? "idle"
+            : /aprovação/i.test(text)
+              ? "approval"
+              : /crítico/i.test(text)
+                ? "critical"
+                : /subiu/.test(response)
+                  ? "warning"
+                  : "success",
+        );
       else setStream(response.slice(0, n));
     }, 38);
   }
   const create = () => select(fresh(thread.env));
-  const change = (env: number) =>
+  const change = (env: number) => {
     select(threads.find((t) => t.env === env) ?? fresh(env));
+    signal("listening");
+  };
   const toggle = () => useChat.setState({ reduced: !reduced });
   const commands: [string, () => void][] = [
     ["Nova conversa", create],
@@ -369,7 +404,7 @@ export default function Home() {
               </button>
             </div>
           </header>
-          <Pilo busy={busy} />
+          <Pilo activity={activity} typing={!!draft.trim()} reduced={reduced} />
           <div
             className="scroll"
             ref={scroll}
@@ -618,6 +653,7 @@ export default function Home() {
                             if (t === thread) {
                               clearInterval(timer.current);
                               setStream(null);
+                              signal("idle");
                               write("");
                               attach("");
                             }
@@ -635,6 +671,7 @@ export default function Home() {
               )}
               {panel === "Configurações" && (
                 <>
+                  <Preferences />
                   <button role="switch" aria-checked={reduced} onClick={toggle}>
                     Reduzir movimento {reduced && <Check />}
                   </button>

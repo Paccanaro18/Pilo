@@ -5,13 +5,13 @@
 :root {
   color-scheme: dark;
   --line: 1px solid #ffffff17;
-  --blue: #587ff5;
-  --muted: #aaaeb9;
-  --glass: linear-gradient(140deg, #ffffff0c, #ffffff03), #202124ea;
+  --primary: #ffffff;
+  --muted: #a3a3a3;
+  --glass: linear-gradient(140deg, #ffffff0c, #ffffff03), #202020ea;
 }
 body {
   background: #171717;
-  color: #f5f5f7;
+  color: #fafafa;
   font:
     15px var(--font-geist-sans),
     sans-serif;
@@ -21,8 +21,8 @@ main {
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(ellipse 47% 52% at 50% 3%, #29375488, transparent 85%),
-    #161617;
+    radial-gradient(ellipse 47% 52% at 50% 3%, #ffffff13, transparent 85%),
+    #101010;
   overflow: hidden;
 }
 button,
@@ -32,7 +32,7 @@ button,
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  color: #c1c4ce;
+  color: #c1c1c1;
   transition:
     background 0.2s,
     transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.6);
@@ -48,7 +48,7 @@ button:active {
   transform: scale(0.95);
 }
 :focus-visible {
-  outline: 2px solid #8ba9ff;
+  outline: 2px solid #ffffff;
 }
 svg {
   width: 19px;
@@ -80,7 +80,7 @@ header {
   gap: 10px;
 }
 .brand svg {
-  color: #7198ff;
+  color: #fafafa;
   width: 29px;
   height: 29px;
   stroke-width: 2.6;
@@ -95,7 +95,7 @@ header {
 }
 .demo {
   font-size: 12px;
-  color: #bfc5d3;
+  color: #bfbfbf;
   padding: 4px 10px;
 }
 .controls {
@@ -103,97 +103,38 @@ header {
   gap: 6px;
 }
 .avatar {
-  background: #333e59;
-  border: 1px solid #819cdf50;
+  background: #303030;
+  border: 1px solid #ffffff30;
   border-radius: 50%;
   width: 34px;
   height: 34px;
-  color: #c4d4ff;
+  color: #fafafa;
   margin-left: 10px;
   font-weight: 600;
 }
 .identity {
   display: grid;
   justify-items: center;
-  gap: 18px;
+  gap: 14px;
   margin: clamp(0px, calc(12vh - 96px), 68px) auto 0;
 }
 .pilo {
   position: relative;
   width: 1.12em;
   height: 1em;
-  font-size: clamp(72px, 11vh, 124px);
+  font-size: clamp(72px, 12vh, 132px);
   animation: float 5s ease-in-out infinite;
 }
 .body {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at 37% 14%,
-    #b3e4ff 0%,
-    #7eb9ff 19%,
-    #538bfd 46%,
-    #345ff1 73%,
-    #2644b1 90%
-  );
-  box-shadow:
-    inset 2px 3px 6px #dcf4ff99,
-    inset -3px -5px 9px #819cff99,
-    0 14px 50px #3871ff42;
-  border-radius: 48% 52% 44% 45% / 59% 59% 41% 41%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.225em;
-  transform: rotate(-4deg);
+  width: 1.2em;
+  height: auto;
+  fill: #111;
+  animation: float 5s infinite ease-in-out;
 }
-.body i {
-  width: 0.095em;
-  height: 0.155em;
-  border-radius: 60%;
-  background: radial-gradient(
-    circle at 34% 24%,
-    #b8dfff 4%,
-    #172344 15%,
-    #080e23 50%
-  );
-  box-shadow: 0 2px 2px #b4d8ff70;
+.body ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: blink 6s infinite;
-}
-.ear {
-  position: absolute;
-  right: -0.036em;
-  top: 43%;
-  width: 0.17em;
-  height: 0.285em;
-  border-radius: 50%;
-  background: linear-gradient(110deg, #4e74da, #162e79);
-  border: 0.027em solid #a7ceff;
-  transform: rotate(-13deg);
-}
-.antenna {
-  position: absolute;
-  width: 0.032em;
-  height: 0.24em;
-  right: 11%;
-  top: -4%;
-  transform: rotate(29deg);
-  background: #91baff;
-  z-index: -1;
-}
-.antenna:before {
-  content: "";
-  position: absolute;
-  top: -0.07em;
-  left: -0.044em;
-  width: 0.12em;
-  height: 0.12em;
-  background: #d5eeff;
-  border-radius: 50%;
-  box-shadow: 0 0 12px #73b6ff;
-}
-.thinking {
-  animation-duration: 1s;
 }
 @keyframes float {
   50% {
@@ -225,15 +166,15 @@ b {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #43dc80;
-  box-shadow: 0 0 9px #4aff8154;
+  background: #ffffff;
+  box-shadow: 0 0 9px #ffffff44;
 }
 .scroll {
   min-height: 0;
   flex: 1;
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: #45464b transparent;
+  scrollbar-color: #454545 transparent;
 }
 .content,
 footer {
@@ -250,22 +191,22 @@ h1 {
   margin-bottom: 16px;
 }
 h1 span {
-  color: #80a1ff;
+  color: #ffffff;
 }
 .summary,
 article {
-  background: #232325;
+  background: #232323;
   border: var(--line);
   border-radius: 22px;
   line-height: 1.6;
-  color: #e4e5ea;
+  color: #e4e4e4;
   padding: 19px 23px;
   font-size: 16px;
   width: fit-content;
   max-width: 100%;
 }
 .summary {
-  background: linear-gradient(115deg, #27282c, #222225);
+  background: linear-gradient(115deg, #272727, #222222);
   border-bottom-left-radius: 7px;
 }
 strong {
@@ -278,7 +219,7 @@ strong {
 .event {
   font-size: 14px;
   gap: 12px;
-  color: #d3d5de;
+  color: #d3d3d3;
   padding-top: 11px;
 }
 .event:first-of-type {
@@ -289,11 +230,11 @@ strong {
   height: 22px;
   margin-left: auto;
 }
-.amber {
-  color: #ffb44c;
+.elevated {
+  color: #ffffff;
 }
-.green {
-  color: #52d994;
+.stable {
+  color: #bcbcbc;
 }
 .actions {
   flex-wrap: wrap;
@@ -303,16 +244,16 @@ strong {
 .actions button {
   font-size: 13px;
   padding: 9px 14px;
-  color: #dee0e8;
+  color: #dedede;
 }
 .actions svg {
   width: 16px;
   height: 16px;
-  color: #92afff;
+  color: #eeeeee;
 }
 .actions button:hover {
-  background: #587ff51f;
-  border-color: #587ff588;
+  background: #ffffff12;
+  border-color: #ffffff60;
   transform: translateY(-2px);
 }
 small {
@@ -331,8 +272,8 @@ article {
   max-width: 84%;
 }
 .user {
-  background: #355fcf;
-  color: white;
+  background: #fafafa;
+  color: #101010;
   margin-left: auto;
   border-bottom-right-radius: 6px;
 }
@@ -352,7 +293,7 @@ article {
   width: 15px;
 }
 .code {
-  background: #141415;
+  background: #141414;
   padding: 10px;
   border-radius: 12px;
   font-size: 13px;
@@ -381,7 +322,7 @@ form {
   transition: border-color 0.2s;
 }
 form:focus-within {
-  border-color: #7598ff9c;
+  border-color: #ffffff75;
 }
 textarea {
   display: block;
@@ -394,7 +335,7 @@ textarea {
   max-height: 18dvh;
 }
 textarea::placeholder {
-  color: #a2a4ad;
+  color: #a2a2a2;
 }
 .tools {
   margin-top: 14px;
@@ -417,14 +358,14 @@ textarea::placeholder {
   flex: 1;
 }
 .send {
-  background: var(--blue);
+  background: var(--primary);
   border-radius: 50%;
-  color: white;
+  color: #101010;
   padding: 10px;
-  box-shadow: 0 2px 12px #4069eb40;
+  box-shadow: 0 2px 12px #ffffff22;
 }
 .send:hover {
-  background: #7194ff;
+  background: #dadada;
 }
 .send svg {
   stroke-width: 2.4;
@@ -454,8 +395,8 @@ nav button:hover {
   transform: translateY(-4px) scale(1.1);
 }
 nav button[aria-current] {
-  background: #638cff28;
-  color: #8daeff;
+  background: #ffffff1a;
+  color: #ffffff;
 }
 nav button:last-child {
   border-left: var(--line);
@@ -517,7 +458,7 @@ nav.compact:not(:hover, :focus-within) {
 }
 .modal p,
 label {
-  color: #bebfca;
+  color: #bebebe;
   padding: 10px;
   line-height: 1.6;
 }
@@ -592,7 +533,7 @@ input {
     gap: 10px;
   }
   .pilo {
-    font-size: 66px;
+    font-size: 74px;
   }
   .content {
     padding-top: 16px;
@@ -674,4 +615,68 @@ textarea:placeholder-shown {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+button.avatar-stage,
+button.avatar-stage:hover,
+button.avatar-stage:active {
+  background: transparent;
+  animation: none;
+  transform: none;
+  padding: 0;
+  border-radius: 50%;
+  isolation: isolate;
+}
+.render {
+  position: absolute;
+  inset: -27% auto auto calc(50% - 0.75em);
+  width: 1.5em;
+  height: 1.5em;
+  pointer-events: none;
+  filter: drop-shadow(0 9px 14px #0000004a);
+}
+.still * {
+  animation: none;
+}
+.modal h3 {
+  font-weight: 600;
+  margin: 12px 8px;
+}
+.modal select {
+  accent-color: white;
+  background: #262626;
+  padding: 7px;
+  border-radius: 8px;
+}
+
+::selection {
+  background: #eee;
+  color: #111;
+}
+svg.stable path {
+  stroke-dasharray: 4 1.5;
+}
+svg.elevated path {
+  stroke-width: 2;
+}
+nav button {
+  color: #aaa;
+}
+button.send:hover {
+  color: #101010;
+}
+button.send:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+textarea:focus-visible {
+  outline: none;
+}
+form:focus-within {
+  box-shadow: 0 0 0 1px #ffffff35;
+}
+
+@media (max-width: 700px) {
+  .identity {
+    margin-top: 4px;
+  }
 }
