@@ -1,0 +1,310 @@
+.demo-panel {
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: normal;
+  min-width: 0;
+  color: #eee;
+  overflow-wrap: anywhere;
+}
+.agent:has(.demo-panel) {
+  width: 100%;
+  max-width: 100%;
+  padding: 20px 24px;
+  background: linear-gradient(120deg, #232323, #191919);
+}
+.demo-panel.wide {
+  width: min(95vw, 1100px);
+  max-height: 90dvh;
+  background: #191919;
+}
+.demo-panel .strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  color: #bbb;
+}
+.demo-panel .panel-title {
+  margin: 0 0 12px;
+  padding-bottom: 9px;
+  border-bottom: var(--line);
+  font-size: 13px;
+}
+.panel-title button,
+.value + button,
+.strip strong + select {
+  margin-left: auto;
+}
+.demo-panel .value {
+  font-size: 28px;
+  letter-spacing: -0.8px;
+}
+.demo-panel em {
+  font-size: 14px;
+  font-style: normal;
+  color: #bbb;
+}
+.demo-panel h3 {
+  font-size: 21px;
+  font-weight: 550;
+  letter-spacing: -0.6px;
+  margin: 12px 0;
+}
+.demo-panel p {
+  color: #d2d2d2;
+  margin: 8px 0;
+  padding: 0;
+}
+.demo-panel button,
+.launch button,
+.demo-panel select,
+.demo-panel input {
+  border: var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  padding: 8px 12px;
+  color: #ddd;
+}
+.demo-panel select,
+.demo-panel input,
+.launch select {
+  background: #191919;
+  max-width: 100%;
+}
+.demo-panel input {
+  flex: 1;
+  min-width: 112px;
+}
+.demo-panel button {
+  margin-right: 5px;
+  margin-block: 3px;
+}
+.demo-panel button:hover,
+.demo-panel button[aria-pressed="true"],
+.launch button:hover {
+  background: #ffffff14;
+  color: white;
+}
+.demo-panel button.primary {
+  background: #fafafa;
+  color: #111;
+  font-weight: 550;
+}
+.demo-panel .tabs {
+  gap: 0;
+}
+.demo-panel .tabs button {
+  border: 0;
+  padding: 7px 10px;
+}
+.demo-panel .plot {
+  height: 200px;
+  width: 100%;
+}
+.wide .plot {
+  height: 38vh;
+}
+.demo-panel .lines,
+.report {
+  max-height: 255px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.wide .lines,
+.wide .report {
+  max-height: 50vh;
+}
+.demo-panel table {
+  width: 100%;
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.demo-panel :is(th, td) {
+  border-bottom: var(--line);
+  padding: 9px 8px;
+}
+.demo-panel :is(th, td):first-child {
+  text-align: left;
+}
+.demo-panel th {
+  font-weight: 500;
+  color: #aaa;
+}
+.demo-panel td button {
+  padding: 0;
+  border: none;
+  color: white;
+}
+.demo-panel svg {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+.demo-panel .lines details {
+  font: 12px/1.6 monospace;
+}
+.demo-panel details {
+  border-bottom: var(--line);
+  padding: 9px 0;
+  color: #aaa;
+}
+.demo-panel summary {
+  cursor: pointer;
+  color: #eee;
+}
+.demo-panel summary svg {
+  margin-right: 8px;
+}
+.demo-panel .proposal,
+.report {
+  background: #ffffff06;
+  border: var(--line);
+  border-radius: 17px;
+  padding: 16px;
+  margin: 14px 0;
+}
+.demo-panel progress {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  accent-color: white;
+}
+.demo-panel progress::-webkit-progress-bar {
+  background: #444;
+}
+.demo-panel progress::-webkit-progress-value {
+  background: #eee;
+  transition: width 0.4s;
+}
+.demo-panel .foot {
+  margin-bottom: 0;
+  justify-content: end;
+}
+.demo-panel .foot button {
+  color: #bbb;
+  border: none;
+}
+.launch button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  margin: 6px 0;
+  padding: 12px;
+}
+.launch select {
+  border: var(--line);
+  padding: 6px;
+  border-radius: 9px;
+}
+button.demo {
+  padding: 6px 12px;
+  gap: 6px;
+  color: #eee;
+}
+.demo svg {
+  width: 15px;
+  height: 15px;
+}
+main:has(.demo-panel) .identity {
+  margin-top: 0;
+  gap: 6px;
+}
+main:has(.demo-panel) .pilo {
+  font-size: 66px;
+}
+main:has(.demo-panel) header {
+  padding-block: 10px;
+}
+@media (max-width: 700px) {
+  .agent:has(.demo-panel) {
+    padding: 12px;
+  }
+  .demo-panel button,
+  .demo-panel select {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .demo-panel .strip {
+    gap: 4px;
+  }
+  .demo-panel .tabs button {
+    margin: 0;
+    padding: 6px;
+  }
+  .demo-panel .value {
+    font-size: 21px;
+  }
+  .demo-panel .panel-title {
+    font-size: 11px;
+  }
+  .demo-panel .plot {
+    height: 164px;
+  }
+  button.demo {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .demo-panel table {
+    font-size: 12px;
+  }
+  .demo-panel :is(th, td) {
+    padding: 6px 3px;
+  }
+  .demo-panel .proposal {
+    padding: 10px;
+  }
+  main:has(.demo-panel) .pilo {
+    font-size: 48px;
+  }
+}
+
+dialog.demo-panel:not(:modal) {
+  position: static;
+  width: 100%;
+  max-width: none;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  overflow: visible;
+}
+dialog.demo-panel:modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 24px;
+  border-radius: 24px;
+  border: var(--line);
+  overflow: auto;
+  max-width: 96vw;
+}
+dialog.demo-panel::backdrop {
+  background: #0009;
+  backdrop-filter: blur(9px);
+}
+.demo-panel .plot svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: initial;
+  display: block;
+}
+@media (max-width: 380px) {
+  header .brand svg,
+  button.demo svg {
+    display: none;
+  }
+  button.demo {
+    padding: 5px;
+  }
+  .demo-panel .panel-title {
+    gap: 2px;
+  }
+  .demo-panel .panel-title button {
+    padding: 3px;
+  }
+}

@@ -47,12 +47,22 @@ import {
 } from "@/features/chat/demo";
 import { Preferences } from "@/features/pilo/preferences";
 import type { Mood } from "@/features/pilo/states";
+import { Launcher, Panel, start, useProgress } from "@/features/demo/panel";
+import {
+  live,
+  queryCard,
+  type Card,
+  cases,
+  parse,
+  clock,
+  report,
+} from "@/features/demo/data";
 import { Pilo } from "@/features/chat/pilo";
 
 const sections: [string, LucideIcon, string][] = [
   ["Pilo", House, ""],
   ["Conversas", History, ""],
-  ["Infraestrutura", Layers, "Explore os serviços e suas dependências."],
+  ["Infraestrutura", Layers, "Consulte os serviços do ambiente."],
   ["Incidentes", TriangleAlert, "Acompanhe alertas e investigações."],
   ["Observabilidade", Activity, "Compare métricas, logs e traces."],
   ["Deployments", Rocket, "Compare versões e desempenho."],
@@ -207,6 +217,7 @@ export default function Home() {
   const { threads, save, remember, reduced } = useChat();
   const [ready, setReady] = useState(false);
   const [panel, show] = useState("");
+  const [selectedReport, readReport] = useState("");
   const [filter, search] = useState("");
   const [draft, write] = useState("");
   const [context, attach] = useState("");
@@ -217,7 +228,9 @@ export default function Home() {
   const follow = useRef(true);
   const timer = useRef<number | undefined>(undefined);
   const thread = threads[0];
+  const run = useProgress(thread);
   const busy = stream !== null;
+  const prevPhase = useRef(run?.phase);
   const [activity, signal] = useState<Mood>("idle");
   useEffect(() => {
     if (!busy && activity !== "idle") {
@@ -269,9 +282,27 @@ export default function Home() {
       el.style.height = el.scrollHeight + "px";
     }
   }, [draft]);
+  useEffect(() => {
+    const previous = prevPhase.current;
+    prevPhase.current = run?.phase;
+    if (previous === "recover" && run?.phase === "done")
+      queueMicrotask(() => signal("success"));
+  }, [run?.phase]);
   if (!ready || !thread) return null;
   function open(label: string) {
+    readReport("");
     search("");
+    const direct: Record<string, string> = {
+      Infraestrutura: "Ver infraestrutura",
+      Observabilidade: "Métricas de latência",
+      Deployments: "Último deploy",
+    };
+    if (direct[label]) {
+      show("");
+      ask(direct[label]);
+      return;
+    }
+    if (label === "Chaos Lab" || label === "Incidentes") label = "Simulador";
     show(label === "Pilo" ? "" : label);
   }
   function select(t: Thread) {
@@ -285,20 +316,44 @@ export default function Home() {
     open("");
     collapse(false);
   }
-  function finish(text: string, result: Mood = "idle") {
+  function finish(text: string, result: Mood = "idle", card?: Card) {
     clearInterval(timer.current);
     setStream(null);
     signal(result);
     const [current, ...rest] = useChat.getState().threads;
     save([
-      { ...current, messages: [...current.messages, { user: false, text }] },
+      {
+        ...current,
+        messages: [...current.messages, { user: false, text, card }],
+      },
       ...rest,
     ]);
   }
   function ask(q: string) {
     if (busy || !q.trim()) return;
     const text = context ? context + " · " + q.trim() : q.trim();
-    const response = answer(text, thread.env);
+    if (/^(simular|iniciar simulação|simulador)/i.test(text)) {
+      open("Simulador");
+      return;
+    }
+    const base =
+      run?.phase === "approve" &&
+      /aprovar|confirmar|recusar|autorizo/i.test(text)
+        ? "Use os botões da proposta para confirmar ou recusar esta simulação. Nenhuma alteração foi aplicada."
+        : answer(text, thread.env);
+    const card =
+      base.startsWith("Use os botões") || base.includes("somente consultas")
+        ? undefined
+        : queryCard(text, run);
+    const response = card
+      ? {
+          metrics: "Métricas simuladas",
+          services: "Serviços do cluster",
+          deploy: "Comparação do último deploy",
+          logs: "Registros do ambiente",
+          run: "Incidente",
+        }[card.kind]
+      : base;
     follow.current = true;
     write("");
     attach("");
@@ -328,6 +383,7 @@ export default function Home() {
                 : /subiu/.test(response)
                   ? "warning"
                   : "success",
+          card,
         );
       else setStream(response.slice(0, n));
     }, 38);
@@ -375,7 +431,10 @@ export default function Home() {
               <AudioLines />
               OpsPilot AI
             </div>
-            <span className="demo">Demonstração</span>
+            <button className="demo" onClick={() => open("Simulador")}>
+              <FlaskConical />
+              Demonstração
+            </button>
             <div className="controls">
               {(
                 [
@@ -404,7 +463,21 @@ export default function Home() {
               </button>
             </div>
           </header>
-          <Pilo activity={activity} typing={!!draft.trim()} reduced={reduced} />
+          <Pilo
+            activity={
+              run?.phase === "scan" || run?.phase === "recover"
+                ? "investigating"
+                : run?.phase === "alert"
+                  ? "critical"
+                  : run?.phase === "approve"
+                    ? "approval"
+                    : run?.phase === "review"
+                      ? "warning"
+                      : activity
+            }
+            typing={!!draft.trim()}
+            reduced={reduced}
+          />
           <div
             className="scroll"
             ref={scroll}
@@ -415,15 +488,23 @@ export default function Home() {
             }}
           >
             <div className="content">
-              <Overview thread={thread} ask={ask} />
-              {thread.messages.map(({ user, text }, i) => (
+              {run && live(run) ? (
+                <p className="tag">
+                  {cases[run.scenario].title} · Simulação em andamento
+                </p>
+              ) : (
+                <Overview thread={thread} ask={ask} />
+              )}
+              {thread.messages.map(({ user, text, card }, i) => (
                 <motion.article
                   key={thread.id + i}
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   className={user ? "user" : "agent"}
                 >
-                  {user ? (
+                  {card ? (
+                    <Panel data={card} thread={thread} />
+                  ) : user ? (
                     text
                   ) : (
                     <>
@@ -607,7 +688,56 @@ export default function Home() {
               <Dialog.Close aria-label="Fechar">
                 <X />
               </Dialog.Close>
-              {preview && (
+              {panel === "Simulador" && (
+                <Launcher
+                  launch={(i, d) => {
+                    clearInterval(timer.current);
+                    setStream(null);
+                    follow.current = true;
+                    start(i, d);
+                    show("");
+                  }}
+                />
+              )}
+              {panel === "Relatórios" &&
+                (selectedReport ? (
+                  <>
+                    <button onClick={() => readReport("")}>
+                      Voltar à lista
+                    </button>
+                    <Markdown>{selectedReport}</Markdown>
+                  </>
+                ) : (
+                  <>
+                    {threads.flatMap((t) =>
+                      t.messages.map((m) => {
+                        const item = parse(m.card);
+                        if (
+                          !item ||
+                          item.kind !== "run" ||
+                          item.phase !== "done"
+                        )
+                          return null;
+                        return (
+                          <button
+                            key={item.id}
+                            onClick={() =>
+                              readReport(report(item, environments[t.env]))
+                            }
+                          >
+                            {cases[item.scenario].title} · {environments[t.env]}{" "}
+                            · {clock(item.completed!)}
+                          </button>
+                        );
+                      }),
+                    )}
+                    <p>
+                      Os relatórios também ficam nas conversas com simulações
+                      concluídas.
+                    </p>
+                  </>
+                ))}
+              {preview && panel !== "Relatórios" && (
                 <>
                   <p>{preview}</p>
                   <small>Em desenvolvimento</small>

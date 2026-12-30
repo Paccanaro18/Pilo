@@ -22,7 +22,11 @@ export const scenarios = [
     "PostgreSQL estável, sem incidentes nas últimas 24 horas.",
   ],
 ];
-type Message = { user: boolean; text: string };
+type Message = {
+  card?: import("../demo/data").Card;
+  user: boolean;
+  text: string;
+};
 export type Thread = {
   id: string;
   env: number;
