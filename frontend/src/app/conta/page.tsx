@@ -41,7 +41,7 @@ export default function AccountPage() {
       load(s);
     }
     void init().catch(() =>
-      notify("Servidor indisponível. Verifique os serviços do OpsPilot."),
+      notify("Servidor indisponível. Verifique os serviços do Pilo."),
     );
   }, []);
   async function reload() {
@@ -53,7 +53,7 @@ export default function AccountPage() {
       <header>
         <a href="/conta" className="brand">
           <AudioLines />
-          OpsPilot AI
+          Pilo
         </a>
         <Link href="/demo">Demonstração</Link>
         {logged && (

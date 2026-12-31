@@ -116,11 +116,13 @@ class Workspace {
   Object view(@PathVariable UUID org, @RequestParam(required = false) UUID env) {
     var s = open(org, env);
     Map<String, Object> m = new HashMap<>();
+    m.put("provider", provider);
     m.put("suspended", db.queryForObject("select suspended from organizations", Boolean.class));
     m.put(
       "environments",
       db.queryForList(
-        "select id,name,array_to_string(permissions,',') permissions,dual from environments where ?::uuid is null or id=? order by name",
+        "select id,name,array_to_string(case when ai_provider=? then permissions else array_remove(permissions,'AI_CHAT') end,',') permissions,dual from environments where ?::uuid is null or id=? order by name",
+        provider,
         s.restriction,
         s.restriction
       )
@@ -148,7 +150,10 @@ class Workspace {
           s.user
         )
       );
-      m.put("incidents", db.queryForList("select * from incidents where env=? order by created desc", env));
+      m.put(
+        "incidents",
+        db.queryForList("select * from incidents where env=? order by created desc", env)
+      );
       m.put(
         "proposals",
         db.queryForList(
@@ -183,7 +188,11 @@ class Workspace {
   @PostMapping("/{org}/invite")
   void invite(@PathVariable UUID org, @RequestBody @Valid Invitation x) {
     var s = open(org, x.scope);
-    check(s, s.admin() && (!x.role.equals("ADMIN") || (s.owner() && x.scope == null)), "Convidar membro");
+    check(
+      s,
+      s.admin() && (!x.role.equals("ADMIN") || (s.owner() && x.scope == null)),
+      "Convidar membro"
+    );
     String email = x.email.toLowerCase(Locale.ROOT);
     require(
       count("select count(*) from members m join accounts a on m.account=a.id where email=?", email) == 0
@@ -206,6 +215,7 @@ class Workspace {
         ) == 1,
       "Remover membro"
     );
+    db.update("update inference_jobs set expires=now() where account=?", id);
     db.update("delete from members where account=?", id);
     db.update("update proposals set status='CANCELLED' where status in ('PENDING','APPROVED')");
     audit(s, "Remover membro", id, "OK");
@@ -217,6 +227,7 @@ class Workspace {
   void suspend(@PathVariable UUID org, @RequestBody Switch x) {
     var s = open(org, null);
     check(s, s.owner(), "Suspender Pilo");
+    if (x.suspended) db.update("update inference_jobs set expires=now()");
     db.update("update organizations set suspended=?", x.suspended);
     db.update("update proposals set status='CANCELLED' where status in ('PENDING','APPROVED')");
     audit(s, x.suspended ? "Suspender Pilo" : "Habilitar Pilo", org, "OK");
@@ -230,6 +241,7 @@ class Workspace {
     DETECT,
     INVESTIGATE,
     SUGGEST,
+    AI_CHAT,
     RESTART,
     ROLLBACK,
     SCALE,
@@ -243,10 +255,14 @@ class Workspace {
   void policy(@PathVariable UUID org, @PathVariable UUID env, @RequestBody @Valid Policy x) {
     var s = open(org, env);
     check(s, s.owner(), "Alterar política");
+    if (!x.permissions.contains(Permission.AI_CHAT)) {
+      db.update("update inference_jobs set expires=now() where env=?", env);
+    }
     db.update(
-      "update environments set permissions=?::text[],dual=? where id=?",
+      "update environments set permissions=?::text[],dual=?,ai_provider=? where id=?",
       x.permissions.stream().map(Enum::name).toArray(String[]::new),
       x.dual,
+      x.permissions.contains(Permission.AI_CHAT) ? provider : null,
       env
     );
     db.update(
@@ -259,9 +275,11 @@ class Workspace {
   boolean allowed(UUID env, String op) {
     return (
       count(
-        "select count(*) from environments e join organizations o on o.id=e.org where e.id=? and not o.suspended and ?=any(e.permissions)",
+        "select count(*) from environments e join organizations o on o.id=e.org where e.id=? and not o.suspended and ?=any(e.permissions) and (?<>'AI_CHAT' or e.ai_provider=?)",
         env,
-        op
+        op,
+        op,
+        provider
       ) == 1
     );
   }
@@ -320,15 +338,16 @@ class Workspace {
       Integer.class,
       env
     );
-    if (!x.accepted || count("select count(*) from decisions where proposal=?", id) >= required) db.update(
-      "update proposals set status=? where id=?",
-      x.accepted ? "APPROVED" : "DENIED",
-      id
-    );
+    if (
+      !x.accepted || count("select count(*) from decisions where proposal=?", id) >= required
+    ) db.update("update proposals set status=? where id=?", x.accepted ? "APPROVED" : "DENIED", id);
     audit(s, x.accepted ? "Aprovar" : "Recusar", id, "OK");
   }
 
-  record Note(@NotBlank @Size(max = 8000) String body) {}
+  @org.springframework.beans.factory.annotation.Value("${AI_PROVIDER:ollama}")
+  String provider;
+
+  record Note(@NotBlank @Size(max = 8000) String body, String provider) {}
 
   record Edit(@NotBlank @Size(max = 100) String title, boolean favorite, boolean archived) {}
 
@@ -351,7 +370,8 @@ class Workspace {
     var s = open(org, env);
     check(
       s,
-      count("select count(*) from conversations where id=? and env=? and author=?", id, env, s.user) == 1,
+      count("select count(*) from conversations where id=? and env=? and author=?", id, env, s.user) ==
+        1,
       "Acessar conversa"
     );
     return s;
@@ -366,7 +386,7 @@ class Workspace {
   ) {
     own(org, env, id);
     return db.queryForList(
-      "select id,body,created from messages where conversation=? and position(lower(?) in lower(body))>0 order by created",
+      "select id,body,created,kind from messages where conversation=? and position(lower(?) in lower(body))>0 order by created",
       id,
       q
     );
@@ -380,7 +400,51 @@ class Workspace {
     @Valid @RequestBody Note x
   ) {
     var s = own(org, env, id);
-    db.update("insert into messages(org,author,conversation,body) values(?,?,?,?)", org, s.user, id, x.body);
+    if (x.provider == null) {
+      db.update(
+        "insert into messages(org,author,conversation,body) values(?,?,?,?)",
+        org,
+        s.user,
+        id,
+        x.body
+      );
+    } else {
+      check(s, provider.equals(x.provider) && allowed(env, "AI_CHAT"), "Consultar IA");
+      check(
+        s,
+        count(
+          "select count(*) from messages where conversation=? and kind in ('queued','running')",
+          id
+        ) == 0,
+        "Aguardar resposta"
+      );
+      db.update(
+        "insert into messages(org,author,conversation,body,kind,embedding,provider) values(?,?,?,?,'question',?::vector,?)",
+        org,
+        s.user,
+        id,
+        x.body,
+        Assistant.vector(x.body),
+        provider
+      );
+      var reply = db.queryForObject(
+        "insert into messages(org,author,conversation,body,kind,provider) values(?,?,?,'Na fila…','queued',?) returning id",
+        UUID.class,
+        org,
+        s.user,
+        id,
+        provider
+      );
+      db.update(
+        "insert into inference_jobs(id,org,env,account,provider) values(?,?,?,?,?)",
+        reply,
+        org,
+        env,
+        s.user,
+        provider
+      );
+      audit(s, "Solicitar IA · " + provider, reply, "OK");
+    }
     db.update("update conversations set updated=now() where id=?", id);
     audit(s, "Registrar mensagem", id, "OK");
   }
@@ -410,7 +474,10 @@ class Workspace {
     audit(s, "Excluir conversa", id, "OK");
   }
 
-  record Incident(@NotBlank @Size(max = 120) String title, @NotBlank @Size(max = 4000) String evidence) {}
+  record Incident(
+    @NotBlank @Size(max = 120) String title,
+    @NotBlank @Size(max = 4000) String evidence
+  ) {}
 
   @PostMapping("/{org}/{env}/incidents")
   void incident(@PathVariable UUID org, @PathVariable UUID env, @Valid @RequestBody Incident x) {
@@ -432,7 +499,11 @@ class Workspace {
     var s = open(org, env);
     check(s, s.operator(), "Resolver incidente");
     require(
-      db.update("update incidents set status='CLOSED' where id=? and env=? and status='OPEN'", id, env) == 1
+      db.update(
+        "update incidents set status='CLOSED' where id=? and env=? and status='OPEN'",
+        id,
+        env
+      ) == 1
     );
     audit(s, "Resolver incidente", id, "OK");
   }

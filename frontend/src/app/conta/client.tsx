@@ -10,12 +10,14 @@ export type User = {
 };
 export type Session = { csrf: string; user?: User; organizations?: Org[] };
 export type Chat = {
+  updated: string;
   id: string;
   title: string;
   archived: boolean;
   favorite: boolean;
 };
 export type Space = {
+  provider: string;
   suspended: boolean;
   environments: {
     id: string;
@@ -72,6 +74,7 @@ export const rights: Record<string, string> = {
   KUBERNETES: "Consultar eventos",
   DETECT: "Detectar anomalias",
   INVESTIGATE: "Investigar incidentes",
+  AI_CHAT: "Permitir consultas à IA para membros deste ambiente",
   SUGGEST: "Sugerir correções",
   ...ops,
   APPROVE_SRE: "Permitir aprovação por SRE",
@@ -110,9 +113,11 @@ export async function identify() {
 export function Form({
   submit,
   children,
+  disabled,
   label,
 }: {
   submit: (x: Record<string, string>, form: FormData) => Promise<void>;
+  disabled?: boolean;
   children?: ReactNode;
   label: string;
 }) {
@@ -124,7 +129,7 @@ export function Form({
         e.preventDefault();
         if (busy) return;
         const el = e.currentTarget,
-          values = new FormData(el);
+          values = new FormData(el, (e.nativeEvent as SubmitEvent).submitter);
         warn("");
         set(true);
         try {
@@ -142,7 +147,7 @@ export function Form({
     >
       {children}
       {error && <p role="alert">{error}</p>}
-      <button className="solid" disabled={busy}>
+      <button className="solid" disabled={busy || disabled}>
         {busy ? "Aguarde…" : label}
       </button>
     </form>

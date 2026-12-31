@@ -13,7 +13,11 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class IsolationTest {
 
   @Container
-  static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine");
+  static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(
+    org.testcontainers.utility.DockerImageName.parse("pgvector/pgvector:pg17").asCompatibleSubstituteFor(
+      "postgres"
+    )
+  );
 
   @Test
   void tenantScopeExpiresAtEndOfTransaction() throws Exception {
@@ -30,6 +34,19 @@ class IsolationTest {
       var sql = connection.createStatement()
     ) {
       sql.execute("insert into organizations(name) values ('A'),('B')");
+      try (
+        var ranked = connection.prepareStatement(
+          "select (?::vector <=> ?::vector) < (?::vector <=> ?::vector)"
+        )
+      ) {
+        ranked.setString(1, Assistant.vector("latência"));
+        ranked.setString(2, Assistant.vector("Latência na API"));
+        ranked.setString(3, Assistant.vector("latência"));
+        ranked.setString(4, Assistant.vector("deploy"));
+        try (var rows = ranked.executeQuery()) {
+          assertTrue(rows.next() && rows.getBoolean(1));
+        }
+      }
       connection.setAutoCommit(false);
       sql.execute("select set_config('pilo.org',id::text,true) from organizations where name='A'");
       sql.execute("set local role pilo_scoped");

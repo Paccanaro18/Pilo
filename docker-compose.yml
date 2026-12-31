@@ -1,7 +1,7 @@
 name: opspilot
 services:
   db:
-    image: postgres:17-alpine
+    image: pgvector/pgvector:pg17
     environment:
       POSTGRES_DB: pilo
       POSTGRES_PASSWORD: ${DB_PASSWORD:?}
@@ -26,13 +26,27 @@ services:
   smtp:
     image: axllent/mailpit:latest
     ports: ["127.0.0.1:8025:8025"]
+  ollama:
+    image: ollama/ollama:latest
+    networks: [inference]
+    profiles: ["local"]
+    volumes: ["models:/root/.ollama"]
+  agent:
+    build: agent
+    environment:
+      AI_PROVIDER: ${AI_PROVIDER:-ollama}
+      AI_MODEL: ${AI_MODEL:-qwen2.5:0.5b}
+      AI_KEY: ${AI_KEY:-}
+    networks: [assist, inference]
   api:
+    networks: [default, assist]
     build: backend
     ports: ["127.0.0.1:8080:8080"]
     environment:
       DB_PASSWORD: ${DB_PASSWORD:?}
       CACHE_PASSWORD: ${CACHE_PASSWORD:?}
       MQ_PASSWORD: ${MQ_PASSWORD:?}
+      AI_PROVIDER: ${AI_PROVIDER:-ollama}
       MFA_KEY: ${MFA_KEY:?}
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
@@ -41,5 +55,10 @@ services:
       cache: {condition: service_started}
       mq: {condition: service_healthy}
       smtp: {condition: service_started}
+networks:
+  assist:
+    internal: true
+  inference:
 volumes:
+  models:
   pg:

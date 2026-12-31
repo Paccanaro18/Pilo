@@ -93,31 +93,8 @@
 .account fieldset:disabled + button {
   display: none;
 }
-.account .workspace {
-  display: grid;
-  grid-template-columns: 225px minmax(0, 740px);
-  margin: 36px auto;
-  justify-content: center;
-  gap: 6vw;
-}
-.account aside {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  position: sticky;
-  top: 16px;
-  align-self: start;
-}
 .account small {
   margin: 6px 0 12px;
-}
-.account aside button {
-  justify-content: start;
-  padding: 10px 16px;
-}
-.account [aria-current="true"] {
-  background: #ffffff12;
-  color: white;
 }
 .account .desk {
   min-width: 0;
@@ -152,29 +129,520 @@
   .account header .brand {
     font-size: 15px;
   }
-  .account .workspace {
-    display: block;
-    margin: 12px auto;
-  }
-  .account aside {
-    position: static;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .account aside small {
-    grid-column: span 2;
-  }
-  .account aside button {
-    padding: 6px;
-    font-size: 13px;
-  }
-  .account .desk {
-    margin-top: 30px;
-  }
   .account h1 {
     font-size: 25px;
   }
   .account header button {
     padding: 6px;
+  }
+}
+.account .turn div {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  margin-block: 0.5rem;
+}
+.account:has(.workspace) {
+  padding: 0 clamp(14px, 3vw, 56px) 30px;
+  background:
+    radial-gradient(ellipse 55% 65% at 50% 10%, #242424, transparent), #0d0d0d;
+}
+.account:has(.workspace) header {
+  height: 90px;
+}
+.account .workspace {
+  max-width: 900px;
+  margin: auto;
+}
+.account .dock,
+.account .sheet,
+.account .compose form {
+  background:
+    linear-gradient(125deg, #ffffff0e, transparent 40%, #ffffff05), #222222b8;
+  backdrop-filter: blur(32px) saturate(150%);
+  border: 1px solid #ffffff24;
+  box-shadow:
+    inset 0 1px 0 #ffffff18,
+    0 10px 36px #0003;
+}
+.account .dock {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  gap: 2px;
+  border-radius: 40px;
+}
+.account .dock button,
+.account .scopeBar button,
+.account .modes button,
+.account .options summary {
+  border-radius: 30px;
+  padding: 10px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.account .dock button[aria-current] {
+  background: #f5f5f5;
+  color: #141414;
+  box-shadow: 0 2px 10px #0002;
+}
+.account :is(.dock, .scopeBar, .compose) svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.account .workspace details:has(> .sheet) {
+  position: relative;
+}
+.account .workspace details:has(> .sheet) > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  border-radius: 30px;
+  padding: 10px;
+}
+.account .workspace details:has(> .sheet) > summary:hover {
+  background: #ffffff0a;
+  color: white;
+}
+.account .sheet {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 224px;
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+  border-radius: 20px;
+  background: #232323fa;
+}
+.account .sheet button {
+  justify-content: start;
+  border-radius: 12px;
+}
+.account .scopeBar .sheet {
+  left: 0;
+  right: auto;
+  width: min(280px, 82vw);
+}
+.account .scopeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff12;
+  padding: 12px 0;
+  margin-bottom: 24px;
+  gap: 6px;
+}
+.account .scopeBar > div {
+  display: flex;
+  align-items: center;
+}
+.account .scopeBar summary span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 20vw;
+}
+.account .scopeBar summary span:last-of-type {
+  color: white;
+}
+.account .scopeBar small {
+  padding-left: 10px;
+}
+.account .desk {
+  max-width: 780px;
+  margin: auto;
+}
+.account .dialogue {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 220px);
+  justify-content: center;
+  gap: 24px;
+}
+.account .welcome {
+  text-align: center;
+}
+.account .welcome h1 {
+  font-size: clamp(26px, 3vw, 38px);
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  margin: 18px 0 8px;
+  overflow-wrap: anywhere;
+}
+.account .welcome p {
+  margin: 0;
+}
+.account .welcome .identity {
+  margin: 0 auto;
+}
+.account .welcome .name {
+  display: none;
+}
+.account .active .welcome h1 {
+  font-size: 26px;
+}
+.account .active .pilo {
+  font-size: 88px;
+}
+.account .transcript {
+  flex: 1;
+}
+.account .turn {
+  width: fit-content;
+  max-width: 86%;
+  font-size: 16px;
+  border: none;
+  background: none;
+  padding: 12px 0;
+}
+.account .turn:is(.note, .question) {
+  margin-left: auto;
+  border: 1px solid #ffffff12;
+  padding: 14px 20px;
+  border-radius: 22px 22px 5px 22px;
+  background: #262626;
+}
+.account .turn small {
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+.account .turn div {
+  margin: 0;
+}
+.account .compose {
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(transparent, #101010 52%);
+  padding: 8px 0 12px;
+}
+.account .compose form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 14px;
+  margin: 0;
+  border-radius: 28px;
+  background-color: #212121eb;
+}
+.account .compose form:focus-within {
+  border-color: #ffffff59;
+}
+.account .compose textarea {
+  grid-column: 1/-1;
+  background: transparent;
+  border: none;
+  padding: 8px;
+  min-height: 66px;
+  font-size: 16px;
+}
+.account .compose .solid {
+  border-radius: 30px;
+  font-size: 14px;
+  padding: 11px 19px;
+}
+.account .compose form p {
+  grid-column: 1/-1;
+  grid-row: 2;
+}
+.account .compose > small {
+  justify-content: center;
+  text-align: center;
+  margin: 12px 0 0;
+}
+.account .modes {
+  display: flex;
+  gap: 4px;
+}
+.account .modes [aria-pressed="true"] {
+  background: #ffffff0c;
+  color: #eee;
+}
+.account .enable {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: #aaa;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.account .enable button {
+  color: white;
+  font-size: 13px;
+  padding: 6px;
+}
+.account .enable svg {
+  transform: rotate(45deg);
+  width: 14px;
+}
+@media (max-width: 1140px) {
+  .account .dock {
+    position: sticky;
+    top: 8px;
+    transform: none;
+    margin: auto;
+    width: fit-content;
+    left: auto;
+  }
+  .account:has(.workspace) header {
+    height: 66px;
+  }
+  .account .dialogue {
+    min-height: calc(100dvh - 250px);
+  }
+}
+@media (max-width: 720px) {
+  .account .dock {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .account .dock > button {
+    flex-direction: column;
+    padding: 8px 3px;
+    gap: 4px;
+    font-size: 10px;
+    flex: 1;
+    border-radius: 18px;
+  }
+  .account .dock {
+    border-radius: 24px;
+  }
+  .account .scopeBar {
+    margin-bottom: 12px;
+  }
+  .account .scopeBar button,
+  .account .scopeBar details:has(> .sheet) > summary {
+    padding: 6px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .account .scopeBar summary span {
+    max-width: 17vw;
+  }
+  .account .compose .solid,
+  .account .modes button {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .account .compose form {
+    gap: 4px;
+    padding: 10px;
+  }
+  .account .compose > small {
+    font-size: 11px;
+  }
+  .account .dialogue {
+    gap: 15px;
+  }
+  .account .active .pilo {
+    font-size: 62px;
+  }
+  .account .turn {
+    max-width: 96%;
+  }
+}
+@media (max-width: 420px) {
+  .account .dock > button span {
+    display: none;
+  }
+  .account .dock > button {
+    padding: 12px 0;
+  }
+  .account .modes svg {
+    display: none;
+  }
+  .account .scopeBar summary > svg:first-child {
+    display: none;
+  }
+}
+.account .workspace:has(.studio) {
+  max-width: 1190px;
+}
+.account .desk:has(.studio) {
+  max-width: none;
+}
+.account .studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: clamp(28px, 5vw, 84px);
+}
+.account .studio .dialogue {
+  grid-area: 1/1;
+  min-width: 0;
+  gap: 20px;
+}
+.account .brief {
+  grid-area: 1/2;
+  min-width: 0;
+}
+.account .briefBody {
+  display: grid;
+  gap: 16px;
+}
+.account .briefBody section {
+  padding: 20px;
+  border-radius: 24px;
+  border: 1px solid #ffffff15;
+  background: linear-gradient(135deg, #ffffff09, transparent), #ffffff03;
+  min-width: 0;
+}
+.account .briefTitle,
+.account .brief a,
+.account .suggestions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.account .briefTitle {
+  margin-bottom: 14px;
+  color: #eee;
+}
+.account .briefTitle span {
+  margin-left: auto;
+  color: #aaa;
+  font-size: 11px;
+}
+.account .brief svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: #aaa;
+}
+.account .brief h2 {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.account .brief p {
+  font-size: 13px;
+  color: #aaa;
+  margin: 4px 0 14px;
+  line-height: 1.65;
+}
+.account .brief section button {
+  display: flex;
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  padding: 10px 0;
+  font-size: 13px;
+  gap: 9px;
+  color: #ccc;
+}
+.account .brief section button:hover,
+.account .brief a:hover {
+  color: white;
+}
+.account .brief section button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.account .brief button strong,
+.account .brief section button svg:last-child {
+  margin-left: auto;
+  font-weight: 500;
+  color: #eee;
+}
+.account .brief section .allChats {
+  border-top: var(--line);
+  border-radius: 0;
+  margin-top: 8px;
+  padding-bottom: 0;
+}
+.account .brief section.guide {
+  background: radial-gradient(ellipse at top right, #ffffff0e, transparent 75%);
+  border-style: dashed;
+}
+.account .brief .briefToggle {
+  display: none;
+}
+.account .suggestions {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 0 auto 14px;
+  gap: 8px;
+}
+.account .suggestions span {
+  color: #999;
+  font-size: 12px;
+  margin-right: 5px;
+}
+.account .suggestions button {
+  border: var(--line);
+  border-radius: 40px;
+  padding: 8px 13px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.account .suggestions button:hover {
+  background: #ffffff12;
+  border-color: #ffffff40;
+}
+.account .suggestions button svg {
+  width: 15px;
+  height: 15px;
+}
+.account .studio .compose {
+  background: linear-gradient(transparent, #101010 30%);
+  padding-top: 14px;
+}
+.account .studio .compose textarea {
+  field-sizing: content;
+  max-height: 180px;
+}
+@media (max-width: 980px) {
+  .account .studio {
+    display: block;
+  }
+  .account .brief .briefToggle {
+    display: flex;
+    margin: auto;
+    font-size: 13px;
+  }
+  .account .briefToggle[aria-expanded="false"] + .briefBody {
+    display: none;
+  }
+  .account .briefBody {
+    margin: 10px 0 24px;
+  }
+  .account .studio .dialogue {
+    min-height: calc(100dvh - 310px);
+  }
+}
+@media (max-width: 650px) {
+  .account .suggestions span {
+    display: none;
+  }
+  .account .suggestions {
+    gap: 5px;
+  }
+  .account .suggestions button {
+    font-size: 11px;
+    padding: 7px 9px;
+    gap: 4px;
+  }
+  .account .studio .dialogue {
+    gap: 10px;
+  }
+  .account .studio .compose {
+    position: static;
+    background: none;
+  }
+  .account .suggestions button svg {
+    display: none;
   }
 }
