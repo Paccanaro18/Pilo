@@ -47,6 +47,8 @@ services:
       CACHE_PASSWORD: ${CACHE_PASSWORD:?}
       MQ_PASSWORD: ${MQ_PASSWORD:?}
       AI_PROVIDER: ${AI_PROVIDER:-ollama}
+      CONNECTOR_KEY: ${CONNECTOR_KEY:-}
+      PILO_SOURCES: ${PILO_SOURCES:-[]}
       MFA_KEY: ${MFA_KEY:?}
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}

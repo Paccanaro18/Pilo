@@ -68,6 +68,9 @@ export const ops: Record<string, string> = {
   CONFIG: "Modificar configurações",
 };
 export const rights: Record<string, string> = {
+  DASHBOARDS: "Consultar painéis do Grafana",
+  OTEL: "Consultar OpenTelemetry",
+  CONTAINERS: "Consultar métricas de contêineres",
   METRICS: "Consultar métricas",
   LOGS: "Consultar logs",
   TRACES: "Consultar traces",

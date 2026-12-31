@@ -1,0 +1,374 @@
+.account .workspace:has(.monitor) {
+  max-width: 1160px;
+}
+.account .desk:has(.monitor) {
+  max-width: none;
+}
+.account .compose .evidenceTag {
+  grid-column: 1/-1;
+  border: var(--line);
+  border-radius: 20px;
+  font-size: 13px;
+  justify-self: start;
+}
+.monitor {
+  padding-bottom: 56px;
+  --hair: 1px solid #ffffff18;
+}
+.monitor svg:not([role="img"], .body) {
+  height: 17px;
+  width: 17px;
+  flex: none;
+}
+.monitor
+  :is(
+    .monHead,
+    .monTools,
+    .monRow,
+    .overviewBand,
+    .measure div,
+    .measure footer,
+    .sourceLine,
+    .sourceLine span,
+    .timelineRow,
+    .kicker,
+    h2
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.monitor :is(.monHead, .monRow, .measure footer, .sourceLine) {
+  justify-content: space-between;
+}
+.monitor .monHead,
+.monitor .monTools,
+.monitor .monRow {
+  flex-wrap: wrap;
+}
+.monitor .monHead h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 550;
+  letter-spacing: -0.055em;
+}
+.monitor .kicker {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #bcbcbc;
+  font-weight: 600;
+}
+.monitor .beacon {
+  width: 6px;
+  height: 6px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #fff6;
+}
+.account .monitor .monTools select {
+  width: auto;
+  max-width: 155px;
+  font-size: 14px;
+  padding: 10px 15px;
+  border-radius: 22px;
+}
+.monitor button:not(.avatar-stage) {
+  padding: 10px 14px;
+  border-radius: 24px;
+  font-size: 13px;
+}
+.monitor button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.monitor .glassAction,
+.monitor .monTools button,
+.monitor .sourceGrid button {
+  background: #ffffff09;
+  border: var(--hair);
+}
+.monitor .overviewBand,
+.monitor .measure,
+.monitor .monSplit section,
+.monitor .sourceGrid section {
+  border-radius: 24px;
+  border: var(--hair);
+  background: linear-gradient(145deg, #ffffff08, transparent), #161616;
+  min-width: 0;
+  padding: 22px;
+}
+.monitor .overviewBand {
+  background:
+    radial-gradient(ellipse at 10% 0%, #ffffff16, transparent 60%),
+    repeating-linear-gradient(120deg, #ffffff03 0px 1px, transparent 1px 12px),
+    #191919;
+  margin: 22px 0;
+  gap: 24px;
+  padding: 26px 32px;
+}
+.account .overviewBand .identity {
+  margin: 0;
+}
+.monitor .identity .name {
+  display: none;
+}
+.monitor .identity .pilo {
+  font-size: 78px;
+}
+.monitor .overviewBand h2 {
+  font-size: clamp(19px, 2vw, 26px);
+  margin: 3px 0;
+  line-height: 1.22;
+}
+.monitor .overviewBand p {
+  margin: 0;
+}
+.monitor .overviewBand .solid {
+  margin-left: auto;
+}
+.monitor h2 {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.monitor p {
+  font-size: 14px;
+}
+.monitor .monRow {
+  margin: 28px 0 14px;
+}
+.monitor .monRow button[aria-pressed="true"] {
+  background: #fff1;
+  color: white;
+}
+.monitor .measureGrid,
+.monitor .sourceGrid,
+.monitor .monSplit {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.monitor .sourceGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 20px;
+}
+.monitor .sourceGrid h3 {
+  font-size: 18px;
+  margin: 15px 0 0;
+}
+.monitor .sourceGrid form {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.monitor .measure div {
+  font-size: 13px;
+  color: #bbb;
+}
+.monitor .measure strong {
+  display: block;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-size: 30px;
+  margin: 12px 0;
+}
+.monitor .measure small {
+  display: inline;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.monitor .measure svg[role="img"] {
+  width: 100%;
+  height: 82px;
+  overflow: visible;
+  cursor: crosshair;
+}
+.monitor .measure footer,
+.monitor time,
+.monitor .caption {
+  font-size: 12px;
+  color: #a6a6a6;
+  font-variant-numeric: tabular-nums;
+}
+.monitor .monSplit {
+  grid-template-columns: 1.3fr 1fr;
+  margin-top: 30px;
+}
+.monitor .monSplit h2 {
+  margin-bottom: 16px;
+}
+.monitor .sourceLine,
+.monitor .timelineRow {
+  padding: 14px 0;
+  border-top: var(--hair);
+  font-size: 14px;
+}
+.monitor .sourceLine small {
+  display: inline;
+  margin-left: 6px;
+}
+.monitor .sourceLine p {
+  margin: 4px 0 0;
+  color: #aaa;
+  font-size: 12px;
+}
+.monitor .sourceLine span {
+  font-size: 12px;
+  gap: 5px;
+  flex: none;
+}
+.monitor .timelineRow {
+  gap: 20px;
+}
+.monitor .timelineRow span {
+  border-left: 2px solid #aaa;
+  padding-left: 14px;
+}
+@media (max-width: 1250px) {
+  .account:has(.monitor) .dock {
+    position: sticky;
+    top: 8px;
+    left: auto;
+    transform: none;
+    width: fit-content;
+    margin: auto;
+  }
+}
+@media (max-width: 920px) {
+  .monitor .measureGrid,
+  .monitor .sourceGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .monitor .monSplit {
+    grid-template-columns: 1fr;
+  }
+  .monitor .overviewBand {
+    flex-wrap: wrap;
+  }
+  .monitor .overviewBand .solid {
+    margin-left: 0;
+  }
+}
+@media (max-width: 780px) {
+  .account .dock > button span {
+    display: none;
+  }
+  .account .workspace .dock {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .account .dock > button {
+    padding: 12px 0;
+    flex: 1;
+  }
+  .monitor .sourceGrid {
+    grid-template-columns: 1fr;
+  }
+  .monitor .measure,
+  .monitor .overviewBand,
+  .monitor .monSplit section {
+    padding: 15px;
+    border-radius: 18px;
+  }
+  .monitor .measure strong {
+    font-size: 23px;
+  }
+  .monitor .measureGrid {
+    gap: 8px;
+  }
+  .monitor .overviewBand {
+    gap: 14px;
+  }
+  .monitor .monTools {
+    gap: 4px;
+  }
+  .monitor .identity .pilo {
+    font-size: 60px;
+  }
+  .monitor .monRow button,
+  .monitor .monTools button {
+    padding: 8px;
+  }
+  .monitor .measure footer {
+    font-size: 10px;
+  }
+  .monitor .monRow h2 {
+    font-size: 16px;
+  }
+  .monitor .monRow {
+    gap: 4px;
+  }
+}
+.account .selectReads {
+  border: var(--line);
+  margin-bottom: 14px;
+  font-size: 13px;
+  background: #ffffff08;
+}
+.account .comparison {
+  margin-top: 20px;
+  border: var(--hair);
+  border-radius: 22px;
+  padding: 22px;
+  background: #161616;
+}
+.account .comparison button {
+  display: grid;
+  grid-template-columns: 25% 1fr 26%;
+  width: 100%;
+  text-align: left;
+  padding-inline: 0;
+}
+.account .comparison button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.account .comparison i {
+  height: 7px;
+  background: #ddd;
+  border-radius: 12px;
+}
+.account .comparison strong {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 500;
+}
+.account .monitor .measure footer {
+  padding: 0;
+  margin: 12px 0 0;
+}
+.account .monitor h2 {
+  margin: 0;
+}
+.account .monitor .monSplit h2 {
+  margin-bottom: 18px;
+}
+@media (min-width: 1141px) and (max-width: 1250px) {
+  .account:has(.workspace) .dock {
+    position: sticky;
+    transform: none;
+    left: auto;
+    top: 8px;
+    width: fit-content;
+    margin: auto;
+  }
+}
+@media (max-width: 780px) {
+  .account .monitor .overviewBand {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px;
+  }
+  .monitor .overviewBand .solid {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .monitor .kicker {
+    letter-spacing: 0.08em;
+  }
+  .account .monitor .monRow {
+    margin-top: 14px;
+  }
+}

@@ -235,6 +235,9 @@ class Workspace {
 
   enum Permission {
     METRICS,
+    DASHBOARDS,
+    OTEL,
+    CONTAINERS,
     LOGS,
     TRACES,
     KUBERNETES,
@@ -255,6 +258,7 @@ class Workspace {
   void policy(@PathVariable UUID org, @PathVariable UUID env, @RequestBody @Valid Policy x) {
     var s = open(org, env);
     check(s, s.owner(), "Alterar política");
+    db.update("update inference_jobs set expires=now() where env=? and monitored is not null", env);
     if (!x.permissions.contains(Permission.AI_CHAT)) {
       db.update("update inference_jobs set expires=now() where env=?", env);
     }
@@ -347,7 +351,11 @@ class Workspace {
   @org.springframework.beans.factory.annotation.Value("${AI_PROVIDER:ollama}")
   String provider;
 
-  record Note(@NotBlank @Size(max = 8000) String body, String provider) {}
+  record Note(
+    @NotBlank @Size(max = 8000) String body,
+    String provider,
+    @Pattern(regexp = "[a-z][a-z0-9_-]{0,62}") String service
+  ) {}
 
   record Edit(@NotBlank @Size(max = 100) String title, boolean favorite, boolean archived) {}
 
@@ -418,6 +426,13 @@ class Workspace {
         ) == 0,
         "Aguardar resposta"
       );
+      if (x.service != null) check(
+        s,
+        s.operator() &&
+          allowed(env, "INVESTIGATE") &&
+          count("select count(*) from connections where env=? and service=?", env, x.service) > 0,
+        "Analisar serviço"
+      );
       db.update(
         "insert into messages(org,author,conversation,body,kind,embedding,provider) values(?,?,?,?,'question',?::vector,?)",
         org,
@@ -443,6 +458,11 @@ class Workspace {
         s.user,
         provider
       );
+      if (x.service != null) {
+        db.update("update inference_jobs set monitored=? where id=?", x.service, reply);
+        db.update("update messages set monitored=? where id=?", x.service, reply);
+        audit(s, "Analisar serviço", x.service, "OK");
+      }
       audit(s, "Solicitar IA · " + provider, reply, "OK");
     }
     db.update("update conversations set updated=now() where id=?", id);

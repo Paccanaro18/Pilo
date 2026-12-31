@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useEffect, useState, type ReactNode } from "react";
 import {
+  ChartNoAxesCombined,
   ArrowUpRight,
   Clock3,
   Layers,
@@ -26,6 +27,7 @@ import {
   Trash2,
   Pencil,
 } from "lucide-react";
+import Monitor, { useTelemetry } from "./monitor";
 import { Pilo } from "@/features/chat/pilo";
 import { usePreferences } from "@/features/pilo/preferences";
 import {
@@ -80,6 +82,12 @@ export default function Workspace({
   const env =
     space?.environments.find((e) => e.id === envId) ?? space?.environments[0];
   const path = base + "/" + env?.id;
+  const [context, attach] = useState<{ path: string; service: string }>();
+  const feed = useTelemetry(
+    path,
+    Boolean(operator && env && ["Pilo", "Monitor"].includes(tab)),
+  );
+  const monitored = context?.path === path ? context.service : undefined;
   const selected = space?.chats?.find((c) => c.id === chat);
   const enabled =
     !space?.suspended && env?.permissions.split(",").includes("AI_CHAT");
@@ -149,6 +157,7 @@ export default function Workspace({
     };
   }, [current, base, envId, path, version, chat, filter, notify]);
   function go(id: string) {
+    attach(undefined);
     expand(false);
     if (editor.current) editor.current.value = "";
     setFinding(false);
@@ -169,6 +178,7 @@ export default function Workspace({
   }
   const actions = [
     { label: "Pilo", icon: Cloud },
+    ...(operator ? [{ label: "Monitor", icon: ChartNoAxesCombined }] : []),
     { label: "Conversas", icon: MessagesSquare },
     { label: "Incidentes", icon: Activity },
     { label: "Aprovações", icon: ClipboardCheck },
@@ -461,7 +471,9 @@ export default function Workspace({
         ) : !org ? (
           <>
             <Pilo
-              activity={thinking ? "thinking" : "idle"}
+              activity={
+                thinking ? "thinking" : feed.warning ? "warning" : "idle"
+              }
               reduced={false}
               typing={false}
             />
@@ -478,6 +490,25 @@ export default function Workspace({
           </>
         ) : (
           <>
+            {tab === "Monitor" && operator && (
+              <Monitor
+                feed={feed}
+                path={path}
+                owner={owner}
+                permissions={env.permissions.split(",")}
+                suspended={space.suspended}
+                configure={() => navigate("Permissões")}
+                ai={
+                  !!enabled &&
+                  env.permissions.split(",").includes("INVESTIGATE")
+                }
+                ask={(service) => {
+                  go("");
+                  setNote(false);
+                  attach({ path, service });
+                }}
+              />
+            )}
             {tab === "Pilo" && (
               <>
                 <div className="studio">
@@ -512,6 +543,17 @@ export default function Workspace({
                           <ClipboardCheck />
                           Aprovações pendentes<strong>{pending.length}</strong>
                         </button>
+                        {operator && (
+                          <button onClick={() => navigate("Monitor")}>
+                            <ChartNoAxesCombined />
+                            Observabilidade
+                            <strong>
+                              {feed.warning
+                                ? "Atenção"
+                                : feed.snapshot?.streams.length || "Configurar"}
+                            </strong>
+                          </button>
+                        )}
                         <button onClick={() => navigate("Permissões")}>
                           <ShieldCheck />
                           IA do ambiente
@@ -572,7 +614,13 @@ export default function Workspace({
                   <div className={"dialogue" + (selected ? " active" : "")}>
                     <div className="welcome">
                       <Pilo
-                        activity={thinking ? "thinking" : "idle"}
+                        activity={
+                          thinking
+                            ? "thinking"
+                            : feed.warning
+                              ? "warning"
+                              : "idle"
+                        }
                         reduced={false}
                         typing={typing}
                       />
@@ -684,12 +732,26 @@ export default function Workspace({
                             path + "/chats/" + id,
                             writingNote
                               ? x
-                              : { ...x, provider: space.provider },
+                              : {
+                                  ...x,
+                                  provider: space.provider,
+                                  service: monitored,
+                                },
                           );
                           go(id);
                           refresh();
                         }}
                       >
+                        {monitored && !writingNote && (
+                          <button
+                            className="evidenceTag"
+                            type="button"
+                            onClick={() => attach(undefined)}
+                          >
+                            <ChartNoAxesCombined />
+                            Enviar medições de {monitored} à IA · Remover ×
+                          </button>
+                        )}
                         <textarea
                           ref={editor}
                           required
@@ -698,7 +760,11 @@ export default function Workspace({
                           placeholder={
                             writingNote
                               ? "Escreva uma anotação privada…"
-                              : "Pergunte ao Pilo…"
+                              : monitored
+                                ? "O que deseja investigar em " +
+                                  monitored +
+                                  "?"
+                                : "Pergunte ao Pilo…"
                           }
                           maxLength={8000}
                           onChange={(e) => setTyping(Boolean(e.target.value))}
@@ -729,8 +795,12 @@ export default function Workspace({
                         {writingNote
                           ? "Anotações não são enviadas à IA."
                           : space.provider +
-                            " · Usa o histórico desta conversa. Não envie segredos."}{" "}
-                        Nenhuma infraestrutura conectada.
+                            (monitored
+                              ? " · Apenas a pergunta e as medições autorizadas de " +
+                                monitored +
+                                "."
+                              : " · Usa o histórico da conversa, sem consultar a infraestrutura.") +
+                            " Não envie segredos."}
                       </small>
                     </div>
                   </div>
@@ -874,6 +944,39 @@ export default function Workspace({
                   }}
                 >
                   <fieldset disabled={!owner}>
+                    <legend>Permissões de {env.name}</legend>
+                    <p>
+                      O Monitor fica disponível para proprietários,
+                      administradores e SREs. Escolha as fontes de cada serviço
+                      na aba Monitor.
+                    </p>
+                    <button
+                      type="button"
+                      className="selectReads"
+                      onClick={(e) => {
+                        const group = e.currentTarget.closest("fieldset");
+                        group
+                          ?.querySelectorAll<HTMLInputElement>(
+                            'input[name="right"]',
+                          )
+                          .forEach((input) => {
+                            if (
+                              [
+                                "METRICS",
+                                "LOGS",
+                                "TRACES",
+                                "DASHBOARDS",
+                                "OTEL",
+                                "CONTAINERS",
+                              ].includes(input.value)
+                            )
+                              input.checked = true;
+                          });
+                      }}
+                    >
+                      <ChartNoAxesCombined />
+                      Selecionar 6 leituras do Monitor
+                    </button>
                     {Object.entries(rights).map(([k, v]) => (
                       <label key={k}>
                         <input
@@ -898,6 +1001,12 @@ export default function Workspace({
                     </label>
                   </fieldset>
                 </Form>
+                {operator && (
+                  <button onClick={() => navigate("Monitor")}>
+                    <ChartNoAxesCombined />
+                    Abrir Monitor
+                  </button>
+                )}
               </>
             )}
             {tab === "Aprovações" && (

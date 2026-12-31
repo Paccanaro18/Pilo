@@ -1,0 +1,48 @@
+# Ambiente opcional de validação, sem portas publicadas.
+services:
+  api:
+    networks: [default, assist, telemetry]
+    environment:
+      PILO_LAB: "true"
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    networks: [telemetry]
+    volumes: ["./lab/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+  loki:
+    image: grafana/loki:3.5.3
+    networks: [telemetry]
+  jaeger:
+    image: jaegertracing/all-in-one:1.68.0
+    networks: [telemetry]
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.130.0
+    networks: [telemetry]
+    volumes: ["./lab/collector.yml:/etc/otelcol-contrib/config.yaml:ro"]
+  grafana:
+    image: grafana/grafana:12.1.0
+    networks: [telemetry]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${LAB_ADMIN:?}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./lab/datasources.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - ./lab/dashboards.yml:/etc/grafana/provisioning/dashboards/lab.yml:ro
+      - ./lab/boards:/var/lib/grafana/boards:ro
+  checkout:
+    image: python:3.12-slim
+    networks: [telemetry]
+    user: "10001"
+    read_only: true
+    cap_drop: [ALL]
+    volumes: ["./lab/workload.py:/workload.py:ro"]
+    command: ["python","-u","/workload.py","checkout"]
+  catalog:
+    extends: checkout
+    command: ["python","-u","/workload.py","catalog"]
+networks:
+  telemetry:
+    internal: true
